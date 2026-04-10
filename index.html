@@ -1,0 +1,1202 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── THEME TOKENS ── */
+  :root {
+    --navy: #0f1f3d;
+    --blue: #1e4fd8;   --blue-lt: #e8eefb;
+    --teal: #0e8a72;   --teal-lt: #e0f5f0;
+    --amber: #c87b0a;  --amber-lt: #fef3dc;
+    --coral: #c0422a;  --coral-lt: #fdecea;
+    --purple: #5d3fbc; --purple-lt: #eeebfb;
+    --text: var(--color-text-primary, #111);
+    --muted: var(--color-text-secondary, #666);
+    --border: var(--color-border-tertiary, #e0e0e0);
+    --bg: var(--color-background-primary, #fff);
+    --bg2: var(--color-background-secondary, #f7f7f7);
+  }
+
+  html, body { width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+
+  /* ── LAYOUT ── */
+  .wrap {
+    font-family: 'DM Sans', sans-serif;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 14px 3rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy); color: #fff;
+    padding: 1.4rem 1.5rem;
+    border-radius: 14px; margin-bottom: 1.25rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:200px; height:200px; border-radius:50%;
+    background: rgba(30,79,216,0.25);
+  }
+  .hero-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 5px; }
+  .hero-title { font-family: 'DM Serif Display', serif; font-size: 22px; line-height: 1.25; margin-bottom: 4px; color: #fff; }
+  .hero-sub { font-size: 12.5px; color: rgba(255,255,255,0.65); }
+  .hero-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .pill { background: rgba(255,255,255,0.1); border: 0.5px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.85); border-radius: 100px; font-size: 10.5px; padding: 3px 9px; }
+
+  /* ── DEPT NAV TABS — key fix: use <button>, scroll on mobile ── */
+  .tabs {
+    display: flex; gap: 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    padding-bottom: 4px; margin-bottom: 1.1rem;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  /* Reset button defaults */
+  .tab {
+    -webkit-appearance: none; appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 12.5px; font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+    flex: 0 0 auto; white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+    /* Minimum tap target: 44px */
+    min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .tab:active { opacity: 0.75; }
+  .tab.active-1 { background: var(--blue-lt);   border-color: var(--blue);   color: var(--blue); }
+  .tab.active-2 { background: var(--teal-lt);   border-color: var(--teal);   color: var(--teal); }
+  .tab.active-3 { background: var(--amber-lt);  border-color: var(--amber);  color: var(--amber); }
+  .tab.active-4 { background: var(--coral-lt);  border-color: var(--coral);  color: var(--coral); }
+  .tab.active-5 { background: var(--purple-lt); border-color: var(--purple); color: var(--purple); }
+
+  .tab-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .d1{background:var(--blue);} .d2{background:var(--teal);} .d3{background:var(--amber);} .d4{background:var(--coral);} .d5{background:var(--purple);}
+
+  /* ── DEPT PANEL ── */
+  .dept-panel { display: none; }
+  .dept-panel.active { display: block; }
+
+  .dept-header {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 1.1rem 1.2rem;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid var(--border); border-bottom: none;
+  }
+  .dept-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .dept-meta { flex: 1; min-width: 0; }
+  .dept-name { font-family: 'DM Serif Display', serif; font-size: 19px; color: var(--text); }
+  .dept-dates { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .dept-desc { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+
+  /* ── WEEKS ── */
+  .weeks-container { border: 1px solid var(--border); border-radius: 0 0 12px 12px; overflow: hidden; }
+  .week-block { border-bottom: 1px solid var(--border); }
+  .week-block:last-child { border-bottom: none; }
+
+  /* week-header is now a <button> — fixes iOS tap completely */
+  .week-header {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; border: none; background: var(--bg);
+    padding: 13px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+    min-height: 52px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .week-header:active { background: var(--bg2); }
+  .week-header-text { flex: 1; min-width: 0; }
+  .week-num { font-size: 10.5px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .week-title { font-size: 13.5px; font-weight: 500; color: var(--text); margin-top: 2px; line-height: 1.35; }
+  .week-chevron { font-size: 11px; color: var(--muted); transition: transform 0.22s; flex-shrink: 0; margin-left: 8px; }
+  .week-chevron.open { transform: rotate(180deg); }
+
+  .week-body { display: none; padding: 14px; background: var(--bg2); }
+  .week-body.open { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ── CARDS ── */
+  .info-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .info-card.full { grid-column: 1 / -1; }
+  .ic-label { font-size: 9.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .ic-items { list-style: none; }
+  .ic-items li { font-size: 12.5px; color: var(--text); padding: 4px 0; border-bottom: 0.5px solid var(--border); line-height: 1.5; display: flex; align-items: flex-start; gap: 6px; }
+  .ic-items li:last-child { border-bottom: none; }
+  .ic-items li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .bullet-blue   li::before { background: var(--blue); }
+  .bullet-teal   li::before { background: var(--teal); }
+  .bullet-amber  li::before { background: var(--amber); }
+  .bullet-coral  li::before { background: var(--coral); }
+  .bullet-purple li::before { background: var(--purple); }
+
+  .strength-item { font-size: 12.5px; padding: 5px 8px; border-radius: 6px; margin-bottom: 4px; display: flex; align-items: flex-start; gap: 6px; line-height: 1.5; }
+  .s-plus  { background: #e8f5e9; color: #2e7d32; }
+  .s-minus { background: #fff3e0; color: #e65100; }
+  .s-plus::before  { content: '+'; font-weight: 700; flex-shrink: 0; }
+  .s-minus::before { content: '−'; font-weight: 700; flex-shrink: 0; }
+
+  /* ── SW GRID ── */
+  .sw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1.4rem; }
+  .sw-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+  .sw-title { font-size: 10.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+  .sw-title.str  { color: var(--teal); }
+  .sw-title.weak { color: var(--coral); }
+  .sw-items li { font-size: 12px; color: var(--text); padding: 4px 0; border-bottom: 0.5px solid var(--border); line-height: 1.5; list-style: none; display: flex; align-items: flex-start; gap: 6px; }
+  .sw-items li:last-child { border-bottom: none; }
+  .sw-items.str-list li::before { content: '+'; font-weight: 700; color: var(--teal);  flex-shrink: 0; }
+  .sw-items.dev-list li::before { content: '−'; font-weight: 700; color: var(--coral); flex-shrink: 0; }
+
+  /* ── CHART TABS — also buttons, horizontally scrollable ── */
+  .chart-tab-row {
+    display: flex; gap: 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px; margin-bottom: 1rem;
+  }
+  .chart-tab-row::-webkit-scrollbar { display: none; }
+  .ctab {
+    -webkit-appearance: none; appearance: none;
+    flex: 0 0 auto; white-space: nowrap;
+    border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted);
+    border-radius: 8px; padding: 8px 14px;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    min-height: 40px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: all 0.15s;
+  }
+  .ctab:active { opacity: 0.75; }
+  .ctab.active-chart { background: var(--blue-lt); border-color: var(--blue); color: var(--blue); }
+
+  /* ── STAT CARDS ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 12px; }
+  .stat-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg); text-align: center; }
+  .stat-val { font-family:'DM Serif Display',serif; font-size: 22px; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* ── RESPONSIVE BREAKPOINTS ── */
+
+  /* Tablet */
+  @media (max-width: 768px) {
+    .hero-title { font-size: 19px; }
+    .dept-header { padding: 1rem; }
+    .week-body.open { grid-template-columns: 1fr; }
+    .sw-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Mobile */
+  @media (max-width: 520px) {
+    .wrap { padding: 8px 10px 3rem; }
+    .hero { padding: 1rem 1.1rem; border-radius: 10px; }
+    .hero-title { font-size: 17px; }
+    .hero-sub { font-size: 11.5px; }
+    .dept-name { font-size: 17px; }
+    .week-header { padding: 12px 13px; }
+    .week-title { font-size: 13px; }
+    .info-card { padding: 9px 11px; }
+    .ic-items li, .strength-item { font-size: 12px; }
+  }
+
+  /* Very small */
+  @media (max-width: 380px) {
+    .hero-title { font-size: 15px; }
+    .tab { font-size: 11.5px; padding: 8px 11px; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-val { font-size: 19px; }
+  }
+</style>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-label">SPACES · Fellowship Program</div>
+    <div class="hero-title">Quantitative Economics Fellow; Arshia Goswami</div>
+    <div class="hero-sub">May 18 - August 15, 2026 ; 13 Weeks ; 5 Departments</div>
+    <div class="hero-pills">
+      <span class="pill">Microeconomics</span>
+      <span class="pill">Macroeconomics</span>
+      <span class="pill">Econometrics</span>
+      <span class="pill">Statistics</span>
+      <span class="pill">Global Supply Chain</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active-1" onclick="switchDept(1)"><span class="tab-dot d1"></span>Marketing</button>
+    <button class="tab" onclick="switchDept(2)"><span class="tab-dot d2"></span>Data</button>
+    <button class="tab" onclick="switchDept(3)"><span class="tab-dot d3"></span>Operations</button>
+    <button class="tab" onclick="switchDept(4)"><span class="tab-dot d4"></span>Finance</button>
+    <button class="tab" onclick="switchDept(5)"><span class="tab-dot d5"></span>Financial Engineering</button>
+  </div>
+
+  <!-- DEPT 1: MARKETING -->
+  <div class="dept-panel active" id="dept-1">
+    <div class="dept-header" style="background:var(--blue-lt); border-color: var(--blue);">
+      <div class="dept-icon" style="background: rgba(30,79,216,0.12);">📣</div>
+      <div class="dept-meta">
+        <div class="dept-name">Marketing Department</div>
+        <div class="dept-dates">Weeks 1 - 3 ; May 18 - Jun 7, 2026</div>
+        <div class="dept-desc">Understand customer acquisition economics, price elasticity of demand for urban parking, and how SPACES positions itself in the NYC mobility market.</div>
+      </div>
+    </div>
+    <div class="weeks-container">
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 1 ; May 18 - 24</div><div class="week-title">Consumer Behaviour & Demand Analysis</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-blue">
+              <li>Map consumer demand curves for parking in NYC boroughs using SPACES user data</li>
+              <li>Estimate price elasticity of demand — how do price changes affect app sign-ups & rides?</li>
+              <li>Segment customers by frequency, ZIP code density, and income proxies</li>
+              <li>Review CAC (Customer Acquisition Cost) and benchmark against industry</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-blue">
+              <li>Microeconomics: Demand theory, consumer surplus, elasticity</li>
+              <li>Econometrics: OLS regression on sign-up vs. pricing data</li>
+              <li>Statistics: Descriptive analysis of churn and retention rates</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Strong demand analysis skills from Microeconomics — estimating elasticity is a core econ skill</div>
+            <div class="strength-item s-plus">Regression tools from Econometrics directly applicable to A/B test analysis</div>
+            <div class="strength-item s-minus">Limited exposure to digital marketing metrics (CTR, ROAS, attribution models) — spend time with the marketing analytics stack</div>
+            <div class="strength-item s-minus">No background in consumer psychology or brand strategy — observe team meetings closely</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 2 ; May 25 - 31</div><div class="week-title">Pricing Strategy & Market Positioning</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-blue">
+              <li>Assist in building a dynamic pricing model for peak-hour parking slots</li>
+              <li>Analyze competitor pricing (SpotHero, ParkWhiz) and market share dynamics</li>
+              <li>Quantify willingness-to-pay using survey or revealed preference data</li>
+              <li>Model the trade-off between volume and margin at different price points</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-blue">
+              <li>Microeconomics: Monopolistic competition, price discrimination theory</li>
+              <li>Game Theory: Nash equilibrium if NYC parking market is oligopolistic</li>
+              <li>Econometrics: Hedonic pricing regression with location, time, and features</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Deep micro theory on pricing under imperfect competition maps directly here</div>
+            <div class="strength-item s-plus">Ability to run hedonic models — a differentiating skill in a marketing setting</div>
+            <div class="strength-item s-minus">Dynamic pricing algorithms (ML-based surge pricing) require ML literacy beyond econometrics</div>
+            <div class="strength-item s-minus">Brand equity measurement is qualitative — complement your quant models with stakeholder interviews</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 3 ; Jun 1 - 7</div><div class="week-title">Campaign Measurement & Attribution</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-blue">
+              <li>Build ROI model for paid digital campaigns (Google, Instagram, OOH ads)</li>
+              <li>Apply difference-in-differences to measure campaign lift in treated ZIP codes</li>
+              <li>Deliver a mini-presentation on demand forecast for Q3 based on macro NYC trends</li>
+              <li>Recommend one pricing or targeting change backed by data</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-blue">
+              <li>Econometrics: DiD, instrumental variables for causal attribution</li>
+              <li>Macroeconomics: NYC economic indicators ; commuter trends, tourism, office occupancy</li>
+              <li>Statistics: Hypothesis testing for campaign effectiveness</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Causal inference methods (DiD, IV) are rare in marketing teams — this is a genuine value-add</div>
+            <div class="strength-item s-plus">Macro perspective on NYC office return rates and commuter flows is directly relevant</div>
+            <div class="strength-item s-minus">Multi-touch attribution modeling (MTA) is complex and requires platform-specific knowledge</div>
+            <div class="strength-item s-minus">Presentation-to-non-economists is a skill gap — simplify jargon for marketing stakeholders</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPT 2: DATA -->
+  <div class="dept-panel" id="dept-2">
+    <div class="dept-header" style="background:var(--teal-lt); border-color: var(--teal);">
+      <div class="dept-icon" style="background: rgba(14,138,114,0.12);">📊</div>
+      <div class="dept-meta">
+        <div class="dept-name">Data Department</div>
+        <div class="dept-dates">Weeks 4- 6 ; Jun 5 - Jun 25, 2026</div>
+        <div class="dept-desc">Embed in the data team to build models, pipelines, and insights that power SPACES' real-time parking decisions across New York.</div>
+      </div>
+    </div>
+    <div class="weeks-container">
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 4 ; Jun 5- 11</div><div class="week-title">Data Infrastructure & Exploratory Analysis</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-teal">
+              <li>Onboard to SPACES' data stack (SQL/Python/BI tools) and understand data pipelines</li>
+              <li>Run exploratory data analysis on parking transaction records, session durations, no-shows</li>
+              <li>Identify data quality issues and document variable definitions for the team</li>
+              <li>Build summary statistics dashboards on user behaviour by borough</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-teal">
+              <li>Statistics: Descriptive stats, distributional analysis, outlier detection</li>
+              <li>Econometrics: Understanding panel data structures (users ; time ; location)</li>
+              <li>Micro: Interpreting transaction patterns through a demand lens</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Statistical training gives strong foundation for EDA </div>
+            <div class="strength-item s-plus">Econometrics background -  understand panel data structures intuitively</div>
+            <div class="strength-item s-minus">SQL proficiency may need rapid upskilling — invest time in Week 4's first two days on this</div>
+            <div class="strength-item s-minus">Data engineering concepts (ETL, data warehousing) are new — ask data engineers to walk you through pipelines</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 5 ; Jun 12 - 18</div><div class="week-title">Predictive Modelling & Demand Forecasting</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-teal">
+              <li>Build a parking demand forecast model using time-series (ARIMA or exponential smoothing)</li>
+              <li>Incorporate external regressors: weather, NYC events calendar, subway disruptions</li>
+              <li>Validate models with out-of-sample testing and compute RMSE / MAPE benchmarks</li>
+              <li>Compare econometric time-series vs. ML approaches (gradient boosting) on accuracy</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-teal">
+              <li>Econometrics: Time-series analysis, ARIMA, stationarity tests (ADF), cointegration</li>
+              <li>Statistics: Cross-validation, model selection criteria (AIC/BIC)</li>
+              <li>Macro: Using macro indicators (employment, tourism data) as regressors</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Econometrics coursework with time-series — ARIMA is standard in your training</div>
+            <div class="strength-item s-plus">Understanding of statistical validity and overfitting distinguishes me from pure ML practitioners</div>
+            <div class="strength-item s-minus">Deep learning forecasting (LSTMs, Temporal Fusion Transformers) is outside econometrics scope</div>
+            <div class="strength-item s-minus">Real-time streaming data vs. static batch data is a new paradigm — shadow the data engineers</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 6 ; Jun 19 -25</div><div class="week-title">Causal Inference & Experiment Design</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-teal">
+              <li>Design a geo-based A/B experiment to test a pricing intervention in select NYC neighborhoods</li>
+              <li>Use synthetic control or DiD to evaluate impact of a past policy change</li>
+              <li>Write a memo to leadership on causal findings vs. correlational data team reports</li>
+              <li>Present a "Data → Decision" framework for a business question of your choice</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-teal">
+              <li>Econometrics: Causal inference, RCT design, DiD, synthetic control</li>
+              <li>Statistics: Power analysis, sample size calculation, p-value interpretation</li>
+              <li>Micro: Welfare economics — estimating deadweight loss from pricing frictions</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Causal inference is your crown jewel — most data analysts conflate correlation and causation</div>
+            <div class="strength-item s-plus">Experiment design training lets me contribute immediately to the A/B testing roadmap</div>
+            <div class="strength-item s-minus">Communicating causal findings to non-economists requires translation — avoid jargon in reports</div>
+            <div class="strength-item s-minus">Bayesian A/B testing methods (used by many tech firms) differ from frequentist econometrics training</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPT 3: OPERATIONS -->
+  <div class="dept-panel" id="dept-3">
+    <div class="dept-header" style="background:var(--amber-lt); border-color: var(--amber);">
+      <div class="dept-icon" style="background: rgba(200,123,10,0.12);">⚙️</div>
+      <div class="dept-meta">
+        <div class="dept-name">Operations Department</div>
+        <div class="dept-dates">Weeks 7 - 9 ; Jun 26 - Jul 16, 2026</div>
+        <div class="dept-desc">Dive into the real-world logistics of running a tech-enabled parking network ; inventory, vendor contracts, SLA management, and fleet optimization across NYC.</div>
+      </div>
+    </div>
+    <div class="weeks-container">
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 7 ; Jun 26 - Jul 2</div><div class="week-title">Supply Chain Mapping & Vendor Economics</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-amber">
+              <li>Map SPACES' supply chain: parking lot owners → SPACES platform → end users</li>
+              <li>Analyze vendor contract terms: revenue splits, SLAs, exclusivity clauses</li>
+              <li>Identify bottlenecks in the onboarding pipeline for new parking lots</li>
+              <li>Model make-vs-buy decisions for operational tech (sensors, payment terminals)</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-amber">
+              <li>Global Supply Chain: Two-sided platform dynamics, vendor lock-in, contract theory</li>
+              <li>Microeconomics: Transaction cost economics, vertical integration theory</li>
+              <li>Macro: NYC real estate economics affecting parking lot supply</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Supply Chain Management coursework directly maps — two-sided platform theory is well-covered in this field</div>
+            <div class="strength-item s-plus">Transaction cost economics (TCE) from Micro gives me vocabulary to analyze vendor relationships</div>
+            <div class="strength-item s-minus">Operational details (sensor APIs, ticketing systems, hardware logistics) are industry-specific — learn by shadowing</div>
+            <div class="strength-item s-minus">Negotiation and vendor management are practical skills not covered in academic programs</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 8 ; Jul 3- 9</div><div class="week-title">Capacity Optimization & Resource Allocation</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-amber">
+              <li>Build a slot allocation model to maximize revenue per parking lot</li>
+              <li>Apply queuing theory to model no-show rates and overbooking strategies</li>
+              <li>Analyze peak capacity utilization on July 4th weekend and identify overflow protocols</li>
+              <li>Create a trade-off matrix: lot proximity vs. price vs. availability for routing logic</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-amber">
+              <li>Micro: Resource allocation under scarcity, yield management theory</li>
+              <li>Statistics: Queuing models (M/M/1), probability of no-shows</li>
+              <li>Supply Chain: Inventory theory — lot slots as perishable inventory</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Micro theory on allocation under scarcity is directly relevant to slot optimization</div>
+            <div class="strength-item s-plus">Statistical training allows me to model probabilistic no-shows and overbooking thresholds</div>
+            <div class="strength-item s-minus">Operations Research / Linear Programming tools (Gurobi, PuLP) require additional learning</div>
+            <div class="strength-item s-minus">Geospatial analysis of NYC lot networks is a new skill — pair with a data engineer</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 9 ; Jul 10 - 16</div><div class="week-title">SLA Performance & Operational Risk</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-amber">
+              <li>Evaluate SLA compliance metrics across parking lot partners (uptime, response time)</li>
+              <li>Quantify cost of SLA breaches using expected-value framework</li>
+              <li>Propose an incentive mechanism to reduce vendor non-compliance</li>
+              <li>Deliver operations efficiency report with at least 3 measurable improvement proposals</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-amber">
+              <li>Micro: Principal-agent theory, incentive design, moral hazard</li>
+              <li>Statistics: Statistical process control (SPC), control charts</li>
+              <li>Supply Chain: Supplier performance management, risk pooling</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Principal-agent theory from Micro is exactly what's needed to design vendor incentive structures</div>
+            <div class="strength-item s-plus">Statistical process control is within my statistics training</div>
+            <div class="strength-item s-minus">Legal and contractual enforcement mechanisms are beyond economic theory</div>
+            <div class="strength-item s-minus">Operations culture and cross-functional communication need active development</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPT 4: FINANCE -->
+  <div class="dept-panel" id="dept-4">
+    <div class="dept-header" style="background:var(--coral-lt); border-color: var(--coral);">
+      <div class="dept-icon" style="background: rgba(192,66,42,0.12);">💰</div>
+      <div class="dept-meta">
+        <div class="dept-name">Finance Department</div>
+        <div class="dept-dates">Weeks 10 - 11 ; Jul 17 - Jul 30, 2026</div>
+        <div class="dept-desc">Work alongside the finance team on budgeting, unit economics, fundraising narratives, and macro-sensitive financial modeling for SPACES.</div>
+      </div>
+    </div>
+    <div class="weeks-container">
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 10 ; Jul 17 - 23</div><div class="week-title">Unit Economics & Financial Modelling</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-coral">
+              <li>Build a bottom-up P&L model for a single parking lot on the SPACES network</li>
+              <li>Calculate LTV (Lifetime Value) and CAC with confidence intervals</li>
+              <li>Sensitivity analysis: how do interest rate changes (macro) affect SPACES' cost of debt?</li>
+              <li>Map fixed vs. variable costs and identify unit economics breakeven points</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-coral">
+              <li>Macro: Interest rate environment, Fed policy, capital market conditions</li>
+              <li>Micro: Breakeven analysis, contribution margin theory</li>
+              <li>Econometrics: Scenario simulation and sensitivity testing</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Macro training gives context on interest rate sensitivity that finance teams love to see modeled</div>
+            <div class="strength-item s-plus">Quantitative background lets me build rigorous P&L models with statistical confidence</div>
+            <div class="strength-item s-minus">Corporate finance conventions (EBITDA, WACC, DCF) are accounting-heavy — require rapid learning</div>
+            <div class="strength-item s-minus">Excel financial modeling conventions differ from econometric software — expect a style adjustment</div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 11 ; Jul 24 - 30</div><div class="week-title">Budgeting, Forecasting & Investor Metrics</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-coral">
+              <li>Assist in building the Q4 2026 budget using driver-based forecasting</li>
+              <li>Analyze variance between actuals and budget for Q1/Q2 2026</li>
+              <li>Draft one-page macro environment analysis for investor update deck</li>
+              <li>Model 3 scenarios (base, bear, bull) for NYC parking market demand</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-coral">
+              <li>Macro: Economic scenario planning, GDP growth, inflation, NYC mobility trends</li>
+              <li>Econometrics: Forecast intervals, structural breaks, Monte Carlo simulation</li>
+              <li>Micro: Demand-side scenarios based on NYC labor market and office occupancy</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Scenario-building is a core macro skill — bear/base/bull framing is something you can lead on</div>
+            <div class="strength-item s-plus">Monte Carlo simulation from statistics training is a differentiator in most startup finance teams</div>
+            <div class="strength-item s-minus">Investor-facing communication requires narrative storytelling beyond quantitative accuracy</div>
+            <div class="strength-item s-minus">GAAP accounting principles and financial statement literacy need self-directed study</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPT 5: FINANCIAL ENGINEERING -->
+  <div class="dept-panel" id="dept-5">
+    <div class="dept-header" style="background:var(--purple-lt); border-color: var(--purple);">
+      <div class="dept-icon" style="background: rgba(93,63,188,0.12);">📐</div>
+      <div class="dept-meta">
+        <div class="dept-name">Financial Engineering</div>
+        <div class="dept-dates">Weeks 12 - 13 ; Jul 31 - Aug 15, 2026</div>
+        <div class="dept-desc">The most technically demanding rotation. Apply quantitative methods to pricing models, risk management, and structured revenue streams in SPACES' growth context.</div>
+      </div>
+    </div>
+    <div class="weeks-container">
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 12 ; Jul 31 - Aug 6</div><div class="week-title">Quantitative Pricing & Revenue Optimization</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-purple">
+              <li>Build a stochastic demand model for parking slot pricing using historical volatility</li>
+              <li>Design a revenue optimization algorithm using dynamic programming logic</li>
+              <li>Apply option pricing intuition to "reserved slot" products (parking as a derivative)</li>
+              <li>Back-test the pricing model against 6 months of actual transaction data</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-purple">
+              <li>Econometrics: Stochastic processes, volatility modelling (GARCH)</li>
+              <li>Statistics: Monte Carlo simulation, bootstrapping for model validation</li>
+              <li>Micro: Dynamic pricing, intertemporal substitution, option value theory</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">Econometrics + Statistics combination is uniquely powerful for stochastic modelling</div>
+            <div class="strength-item s-plus">Intertemporal choice theory from Micro directly underpins real options logic</div>
+            <div class="strength-item s-minus">Derivatives pricing (Black-Scholes, binomial trees) requires financial mathematics beyond my current curriculum</div>
+            <div class="strength-item s-minus">Stochastic calculus (Itô's lemma) is a knowledge gap </div>
+          </div>
+        </div>
+      </div>
+      <div class="week-block">
+        <button class="week-header" onclick="toggleWeek(this)">
+          <div class="week-header-text"><div class="week-num">Week 13 ; Aug 7 - 15</div><div class="week-title">Risk Modelling & Final Capstone Presentation</div></div>
+          <div class="week-chevron">▼</div>
+        </button>
+        <div class="week-body">
+          <div class="info-card">
+            <div class="ic-label">Focus Tasks</div>
+            <ul class="ic-items bullet-purple">
+              <li>Build a VaR (Value at Risk) model for SPACES' revenue under demand shocks</li>
+              <li>Stress-test financials against macro scenarios: NYC recession, MTA strike, extreme weather</li>
+              <li>Synthesize learnings from all 5 departments into a capstone recommendation deck</li>
+              <li>Present to senior leadership: one strategic recommendation backed by quantitative evidence</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="ic-label">Economics Applied</div>
+            <ul class="ic-items bullet-purple">
+              <li>Macro: Stress-testing against NYC economic shocks, recession scenarios</li>
+              <li>Econometrics: VaR estimation via historical simulation or parametric methods</li>
+              <li>All disciplines: Integration across marketing, ops, finance, and data insights</li>
+            </ul>
+          </div>
+          <div class="info-card full">
+            <div class="ic-label">Strengths & Gaps</div>
+            <div class="strength-item s-plus">VaR methodology is statistically rigorous — directly within my econometrics and statistics training</div>
+            <div class="strength-item s-plus">Macro stress-testing is a rare skill in tech startups </div>
+            <div class="strength-item s-minus">Executive communication and slide design are critical for the capstone — invest in presentation rehearsal</div>
+            <div class="strength-item s-minus">CVaR and Expected Shortfall (advanced risk measures) extend beyond basic VaR </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERALL STRENGTHS & DEVELOPMENT AREAS — moved to end -->
+  <div id="overall-summary" style="margin-top: 2rem; padding: 1.25rem; border: 0.5px solid var(--border); border-radius: 12px; background: var(--bg);">
+    <div style="font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text); margin-bottom: 12px;">Overall Strengths & Development Areas</div>
+    <div class="sw-grid">
+      <div class="sw-card">
+        <div class="sw-title str">Core Strengths</div>
+        <ul class="sw-items str-list">
+          <li>Causal inference (DiD, IV, RCT design) — rare in industry</li>
+          <li>Time-series forecasting via ARIMA and VAR models</li>
+          <li>Macro scenario planning and stress-testing</li>
+          <li>Price elasticity and demand modelling from Micro</li>
+          <li>Two-sided platform economics from Supply Chain</li>
+          <li>Monte Carlo simulation and statistical rigour</li>
+        </ul>
+      </div>
+      <div class="sw-card">
+        <div class="sw-title weak">Development Areas</div>
+        <ul class="sw-items dev-list">
+          <li>SQL/Python proficiency — start coding before May 18</li>
+          <li>Corporate finance literacy (DCF, WACC, GAAP)</li>
+          <li>Machine learning methods beyond econometrics</li>
+          <li>Executive communication and stakeholder storytelling</li>
+          <li>Financial mathematics (stochastic calculus, derivatives)</li>
+          <li>Geospatial data analysis for NYC network mapping</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROWTH VISUALIZATIONS -->
+  <div id="growth-section" style="margin-top: 2rem;">
+    <div style="font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text); margin-bottom: 4px;">Fellowship Growth Forecast</div>
+    <div style="font-size: 12px; color: var(--muted); margin-bottom: 1.25rem;">Predicted skill acquisition and performance trajectory across 13 weeks · May 18 – Aug 15, 2026</div>
+
+    <!-- Chart tabs -->
+    <div class="chart-tab-row" id="chart-tabs">
+      <button class="ctab active-chart" onclick="showChart('overall')">Overall Trajectory</button>
+      <button class="ctab" onclick="showChart('dept')">By Department</button>
+      <button class="ctab" onclick="showChart('skills')">Skill Radar</button>
+      <button class="ctab" onclick="showChart('gap')">Gap Closure Rate</button>
+    </div>
+
+    <div style="border:0.5px solid var(--border); border-radius:12px; background:var(--bg); padding:1.25rem; overflow:hidden;">
+      <!-- CHART 1: Overall Trajectory -->
+      <div id="chart-overall">
+        <div style="font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Cumulative Competency Score — Weeks 1–13</div>
+        <canvas id="canvasOverall" width="700" height="260" style="width:100%; height:260px;"></canvas>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px;">
+          <span style="font-size:11px; color:#1e4fd8; display:flex; align-items:center; gap:5px;"><span style="width:20px;height:3px;background:#1e4fd8;border-radius:2px;display:inline-block;"></span> Quant / Econometrics</span>
+          <span style="font-size:11px; color:#0e8a72; display:flex; align-items:center; gap:5px;"><span style="width:20px;height:3px;background:#0e8a72;border-radius:2px;display:inline-block;"></span> Applied / Industry Skills</span>
+          <span style="font-size:11px; color:#c87b0a; display:flex; align-items:center; gap:5px;"><span style="width:20px;height:3px;background:#c87b0a;border-radius:2px;display:inline-block;"></span> Communication & Soft Skills</span>
+          <span style="font-size:11px; color:#888; display:flex; align-items:center; gap:5px; opacity:0.6;"><span style="width:20px;height:3px;background:#888;border-radius:2px;display:inline-block; border-top: 2px dashed #888;"></span> Predicted (Dashed)</span>
+        </div>
+      </div>
+
+      <!-- CHART 2: By Department -->
+      <div id="chart-dept" style="display:none;">
+        <div style="font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Expected Performance Score Per Department (out of 100)</div>
+        <canvas id="canvasDept" width="700" height="260" style="width:100%; height:260px;"></canvas>
+        <div style="font-size:11px; color:var(--muted); margin-top:10px;">Scores reflect alignment of my academic background with each department's skill requirements, weighted by rotation length.</div>
+      </div>
+
+      <!-- CHART 3: Skill Radar -->
+      <div id="chart-skills" style="display:none;">
+        <div style="font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Skill Profile: Start vs. End of Fellowship</div>
+        <canvas id="canvasRadar" width="500" height="320" style="width:100%; max-width:420px; margin:0 auto; display:block; height:320px;"></canvas>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; justify-content:center;">
+          <span style="font-size:11px; color:#1e4fd8; display:flex; align-items:center; gap:5px;"><span style="width:14px;height:14px;background:rgba(30,79,216,0.15);border:2px solid #1e4fd8;border-radius:2px;display:inline-block;"></span> Start (May 18)</span>
+          <span style="font-size:11px; color:#0e8a72; display:flex; align-items:center; gap:5px;"><span style="width:14px;height:14px;background:rgba(14,138,114,0.15);border:2px solid #0e8a72;border-radius:2px;display:inline-block;"></span> End (Aug 15)</span>
+        </div>
+      </div>
+
+      <!-- CHART 4: Gap Closure -->
+      <div id="chart-gap" style="display:none;">
+        <div style="font-size:11px; font-weight:500; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Development Area Gap Closure — Predicted Progress by End of Fellowship</div>
+        <canvas id="canvasGap" width="700" height="280" style="width:100%; height:280px;"></canvas>
+        <div style="font-size:11px; color:var(--muted); margin-top:10px;">Gap closure % reflects estimated proficiency gained through direct department exposure, self-study, and project work.</div>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+      <div class="stat-card" style="border-top:3px solid var(--blue);">
+        <div class="stat-val" style="color:var(--blue);">+47%</div>
+        <div class="stat-lbl">Quant Skill Growth</div>
+      </div>
+      <div class="stat-card" style="border-top:3px solid var(--teal);">
+        <div class="stat-val" style="color:var(--teal);">+68%</div>
+        <div class="stat-lbl">Applied Skills Growth</div>
+      </div>
+      <div class="stat-card" style="border-top:3px solid var(--amber);">
+        <div class="stat-val" style="color:var(--amber);">+55%</div>
+        <div class="stat-lbl">Communication Growth</div>
+      </div>
+      <div class="stat-card" style="border-top:3px solid var(--purple);">
+        <div class="stat-val" style="color:var(--purple);">87/100</div>
+        <div class="stat-lbl">Predicted Final Score</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let activeDept = 1;
+
+function switchDept(n) {
+  document.querySelectorAll('.dept-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('dept-' + n).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach((t, i) => {
+    t.className = 'tab';
+    if (i + 1 === n) t.classList.add('active-' + n);
+  });
+  // Scroll the active tab into view on mobile
+  tabs[n - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  activeDept = n;
+}
+
+function toggleWeek(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.week-chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+
+/* ── Chart tab switcher ── */
+function showChart(id) {
+  ['overall','dept','skills','gap'].forEach(c => {
+    document.getElementById('chart-'+c).style.display = c === id ? 'block' : 'none';
+  });
+  document.querySelectorAll('.ctab').forEach(btn => {
+    btn.classList.remove('active-chart');
+    // reset inline styles
+    btn.style.borderColor = ''; btn.style.background = ''; btn.style.color = '';
+  });
+  // mark the clicked one
+  const clicked = document.querySelector(`.ctab[onclick="showChart('${id}')"]`);
+  if (clicked) clicked.classList.add('active-chart');
+
+  if (id === 'overall' && !window._drawnOverall) { drawOverall(); window._drawnOverall = true; }
+  if (id === 'dept'    && !window._drawnDept)    { drawDept();    window._drawnDept    = true; }
+  if (id === 'skills'  && !window._drawnRadar)   { drawRadar();   window._drawnRadar   = true; }
+  if (id === 'gap'     && !window._drawnGap)     { drawGap();     window._drawnGap     = true; }
+}
+
+/* ── Helpers ── */
+function dpr(canvas) {
+  const r = window.devicePixelRatio || 1;
+  const w = canvas.offsetWidth || canvas.width;
+  const h = parseInt(canvas.style.height) || canvas.height;
+  canvas.width  = w * r;
+  canvas.height = h * r;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(r, r);
+  return { ctx, W: w, H: h };
+}
+
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+/* ── CHART 1: Overall Trajectory (line chart) ── */
+function drawOverall() {
+  const canvas = document.getElementById('canvasOverall');
+  const { ctx, W, H } = dpr(canvas);
+  const pad = { t:20, r:20, b:40, l:44 };
+  const cW = W - pad.l - pad.r, cH = H - pad.t - pad.b;
+
+  // Weeks 1–13 data: [quant, applied, comms]
+  // Quant starts high (strong base), applied and comms start low, all grow
+  const weeks = [1,2,3,4,5,6,7,8,9,10,11,12,13];
+  const quant   = [62,65,67,72,78,84,85,87,88,89,90,93,95];
+  const applied  = [28,33,40,48,57,66,71,74,78,82,85,88,91];
+  const comms    = [22,26,30,33,36,39,44,48,52,57,62,70,78];
+  // Week 7 onward = predicted (dashed)
+  const splitAt  = 6; // index after which we dash
+
+  const maxY = 100, minY = 0;
+  function px(w) { return pad.l + ((w-1)/(weeks.length-1)) * cW; }
+  function py(v) { return pad.t + (1 - (v-minY)/(maxY-minY)) * cH; }
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
+  [0,25,50,75,100].forEach(v => {
+    ctx.beginPath(); ctx.moveTo(pad.l, py(v)); ctx.lineTo(pad.l+cW, py(v)); ctx.stroke();
+    ctx.fillStyle = '#999'; ctx.font = '10px DM Sans, sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText(v, pad.l-6, py(v)+4);
+  });
+
+  // Dept background bands
+  const bands = [
+    {from:1, to:3,  label:'Marketing', color:'rgba(30,79,216,0.05)'},
+    {from:4, to:6,  label:'Data',      color:'rgba(14,138,114,0.05)'},
+    {from:7, to:9,  label:'Ops',       color:'rgba(200,123,10,0.05)'},
+    {from:10,to:11, label:'Finance',   color:'rgba(192,66,42,0.05)'},
+    {from:12,to:13, label:'Fin.Eng.',  color:'rgba(93,63,188,0.05)'},
+  ];
+  bands.forEach(b => {
+    const x1 = px(b.from) - (cW/(weeks.length-1))*0.5;
+    const x2 = px(b.to)   + (cW/(weeks.length-1))*0.5;
+    ctx.fillStyle = b.color;
+    ctx.fillRect(x1, pad.t, x2-x1, cH);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.font = '9px DM Sans, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.label, (x1+x2)/2, pad.t+cH+28);
+  });
+
+  // Vertical "now" line at week 1 (start)
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = 1; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(px(splitAt+1), pad.t); ctx.lineTo(px(splitAt+1), pad.t+cH); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.font = '9px DM Sans,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('← Actual · Predicted →', px(splitAt+1), pad.t+8);
+
+  // Draw a line series, solid up to splitAt then dashed
+  function drawLine(data, color) {
+    // Solid portion
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath();
+    for (let i = 0; i <= splitAt; i++) {
+      i === 0 ? ctx.moveTo(px(weeks[i]), py(data[i])) : ctx.lineTo(px(weeks[i]), py(data[i]));
+    }
+    ctx.stroke();
+    // Dashed portion
+    ctx.setLineDash([5,4]); ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px(weeks[splitAt]), py(data[splitAt]));
+    for (let i = splitAt+1; i < weeks.length; i++) {
+      ctx.lineTo(px(weeks[i]), py(data[i]));
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    // Dots
+    data.forEach((v, i) => {
+      ctx.beginPath(); ctx.arc(px(weeks[i]), py(v), 3.5, 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+  }
+
+  drawLine(quant,  '#1e4fd8');
+  drawLine(applied,'#0e8a72');
+  drawLine(comms,  '#c87b0a');
+
+  // X labels
+  ctx.fillStyle = '#888'; ctx.font = '10px DM Sans,sans-serif'; ctx.textAlign = 'center';
+  weeks.forEach(w => ctx.fillText('W'+w, px(w), pad.t+cH+14));
+}
+
+/* ── CHART 2: By Department (bar chart) ── */
+function drawDept() {
+  const canvas = document.getElementById('canvasDept');
+  const { ctx, W, H } = dpr(canvas);
+  const pad = { t:20, r:20, b:55, l:44 };
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+
+  const depts = ['Marketing','Data','Operations','Finance','Fin. Engineering'];
+  const colors = ['#1e4fd8','#0e8a72','#c87b0a','#c0422a','#5d3fbc'];
+  // [quant fit, applied fit, weighted avg] — reflects how well Arshia's background fits
+  const quant   = [72, 88, 75, 80, 85];
+  const applied  = [55, 70, 68, 62, 72];
+  const weighted = [65, 80, 72, 72, 79];
+
+  const maxY = 100;
+  function py(v) { return pad.t + (1 - v/maxY)*cH; }
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
+  [0,25,50,75,100].forEach(v => {
+    ctx.beginPath(); ctx.moveTo(pad.l, py(v)); ctx.lineTo(pad.l+cW, py(v)); ctx.stroke();
+    ctx.fillStyle='#999'; ctx.font='10px DM Sans,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(v, pad.l-6, py(v)+4);
+  });
+
+  const grpW = cW / depts.length;
+  const barW = grpW * 0.22;
+  const gap  = grpW * 0.04;
+
+  depts.forEach((d, i) => {
+    const gx = pad.l + i*grpW + grpW*0.08;
+    // Quant bar
+    const qh = (quant[i]/100)*cH;
+    ctx.fillStyle = colors[i]+'99';
+    roundedRect(ctx, gx, py(quant[i]), barW, qh, 3);
+    ctx.fill();
+    // Applied bar
+    const ah = (applied[i]/100)*cH;
+    ctx.fillStyle = colors[i]+'55';
+    roundedRect(ctx, gx+barW+gap, py(applied[i]), barW, ah, 3);
+    ctx.fill();
+    // Weighted avg bar
+    const wh = (weighted[i]/100)*cH;
+    ctx.fillStyle = colors[i];
+    roundedRect(ctx, gx+(barW+gap)*2, py(weighted[i]), barW, wh, 3);
+    ctx.fill();
+    // Score label on top
+    ctx.fillStyle = colors[i]; ctx.font='bold 11px DM Sans,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(weighted[i], gx+(barW+gap)*2+barW/2, py(weighted[i])-5);
+    // Dept label
+    ctx.fillStyle='#555'; ctx.font='10px DM Sans,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(d, pad.l + i*grpW + grpW/2, pad.t+cH+22);
+    // Week label
+    const wkLabels = ['Wk 1–3','Wk 4–6','Wk 7–9','Wk 10–11','Wk 12–13'];
+    ctx.fillStyle='#aaa'; ctx.font='9px DM Sans,sans-serif';
+    ctx.fillText(wkLabels[i], pad.l + i*grpW + grpW/2, pad.t+cH+35);
+  });
+
+  // Legend
+  const lgx = pad.l + cW - 200, lgy = pad.t + 6;
+  [[colors[0]+'99','Quant Fit'],[colors[0]+'55','Applied Fit'],[colors[0],'Overall Score']].forEach(([c,label],i) => {
+    ctx.fillStyle=c; ctx.fillRect(lgx+i*68, lgy, 10, 10);
+    ctx.fillStyle='#666'; ctx.font='10px DM Sans,sans-serif'; ctx.textAlign='left';
+    ctx.fillText(label, lgx+i*68+13, lgy+9);
+  });
+}
+
+/* ── CHART 3: Radar ── */
+function drawRadar() {
+  const canvas = document.getElementById('canvasRadar');
+  const { ctx, W, H } = dpr(canvas);
+  const cx = W/2, cy = H/2 - 10, R = Math.min(W,H)*0.36;
+
+  const axes = ['Econometrics','Causal Inf.','Finance','Data/SQL','Communication','ML Methods','Macro'];
+  const start = [80, 75, 20, 15, 25, 20, 72];
+  const end   = [92, 90, 65, 70, 72, 55, 85];
+  const N = axes.length;
+
+  function pt(val, idx, maxVal=100) {
+    const angle = (Math.PI*2 * idx / N) - Math.PI/2;
+    const r = (val/maxVal) * R;
+    return { x: cx + r*Math.cos(angle), y: cy + r*Math.sin(angle) };
+  }
+
+  // Grid rings
+  [25,50,75,100].forEach(v => {
+    ctx.strokeStyle = 'rgba(0,0,0,0.07)'; ctx.lineWidth=1;
+    ctx.beginPath();
+    for (let i=0;i<N;i++) {
+      const p = pt(v,i); i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.fillStyle='#bbb'; ctx.font='9px DM Sans,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(v, cx, cy - (v/100)*R - 3);
+  });
+
+  // Spokes
+  axes.forEach((_,i) => {
+    const p = pt(105,i);
+    ctx.strokeStyle='rgba(0,0,0,0.08)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(p.x,p.y); ctx.stroke();
+  });
+
+  // Axis labels
+  axes.forEach((label,i) => {
+    const p = pt(118,i);
+    ctx.fillStyle='#555'; ctx.font='10.5px DM Sans,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(label, p.x, p.y+4);
+  });
+
+  function drawPoly(data, color, fill) {
+    ctx.beginPath();
+    data.forEach((v,i) => { const p=pt(v,i); i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y); });
+    ctx.closePath();
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+  }
+
+  drawPoly(start, '#1e4fd8', 'rgba(30,79,216,0.12)');
+  drawPoly(end,   '#0e8a72', 'rgba(14,138,114,0.15)');
+
+  // Dots
+  [start,end].forEach((data,si) => {
+    const color = si===0 ? '#1e4fd8' : '#0e8a72';
+    data.forEach((v,i) => {
+      const p = pt(v,i);
+      ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2);
+      ctx.fillStyle=color; ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+    });
+  });
+}
+
+/* ── CHART 4: Gap Closure (horizontal bar) ── */
+function drawGap() {
+  const canvas = document.getElementById('canvasGap');
+  const { ctx, W, H } = dpr(canvas);
+  const pad = { t:16, r:24, b:20, l:210 };
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+
+  const gaps = [
+    { label:'SQL / Python Proficiency',      start:15, end:72, color:'#0e8a72' },
+    { label:'Corporate Finance (DCF/WACC)',   start:10, end:60, color:'#c0422a' },
+    { label:'Machine Learning Methods',       start:20, end:55, color:'#1e4fd8' },
+    { label:'Exec. Communication',            start:25, end:78, color:'#c87b0a' },
+    { label:'Financial Mathematics',          start:18, end:58, color:'#5d3fbc' },
+    { label:'Geospatial / NYC Mapping',       start:10, end:50, color:'#0e8a72' },
+  ];
+
+  const rowH = cH / gaps.length;
+  const barH = rowH * 0.42;
+
+  gaps.forEach((g, i) => {
+    const y = pad.t + i*rowH + rowH*0.28;
+
+    // Label
+    ctx.fillStyle='#333'; ctx.font='11.5px DM Sans,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(g.label, pad.l-10, y+barH/2+4);
+
+    // Background track
+    ctx.fillStyle='rgba(0,0,0,0.06)';
+    roundedRect(ctx, pad.l, y, cW, barH, barH/2);
+    ctx.fill();
+
+    // Start fill (ghost)
+    const sw = (g.start/100)*cW;
+    ctx.fillStyle = g.color+'44';
+    roundedRect(ctx, pad.l, y, sw, barH, barH/2);
+    ctx.fill();
+
+    // End fill
+    const ew = (g.end/100)*cW;
+    ctx.fillStyle = g.color+'cc';
+    roundedRect(ctx, pad.l, y, ew, barH, barH/2);
+    ctx.fill();
+
+    // % labels
+    ctx.fillStyle='#888'; ctx.font='10px DM Sans,sans-serif'; ctx.textAlign='left';
+    ctx.fillText(g.start+'%', pad.l + sw + 4, y+barH/2+4);
+    ctx.fillStyle=g.color; ctx.font='bold 11px DM Sans,sans-serif';
+    ctx.fillText('+'+( g.end-g.start)+'%', pad.l + ew + 5, y+barH/2+4);
+  });
+
+  // X axis labels
+  ctx.fillStyle='#aaa'; ctx.font='9px DM Sans,sans-serif'; ctx.textAlign='center';
+  [0,25,50,75,100].forEach(v => {
+    ctx.fillText(v+'%', pad.l + (v/100)*cW, pad.t+cH+14);
+  });
+}
+
+// Init — draw first chart on load
+window.addEventListener('load', () => {
+  drawOverall();
+  window._drawnOverall = true;
+});
+
+// Redraw canvases on resize (debounced) — important for orientation change on mobile
+let __resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(__resizeTimer);
+  __resizeTimer = setTimeout(() => {
+    try {
+      if (window._drawnOverall) { window._drawnOverall = false; drawOverall(); window._drawnOverall = true; }
+      if (window._drawnDept)    { window._drawnDept    = false; drawDept();    window._drawnDept    = true; }
+      if (window._drawnRadar)   { window._drawnRadar   = false; drawRadar();   window._drawnRadar   = true; }
+      if (window._drawnGap)     { window._drawnGap     = false; drawGap();     window._drawnGap     = true; }
+    } catch (e) { /* ignore during resize */ }
+  }, 200);
+});
+</script>
